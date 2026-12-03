@@ -114,6 +114,7 @@ export default function Tasks() {
             categories={categories}
             onAdd={add}
             onClose={() => setShowForm(false)}
+            defaultDate={date}
           />
         </div>
       )}
