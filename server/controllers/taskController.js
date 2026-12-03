@@ -202,6 +202,37 @@ export async function updateTask(req, res) {
       task.notes = notes?.trim() || "";
     }
 
+    if (date !== undefined) {
+      if (!isValidDateString(date)) {
+        return res.status(400).json({
+          message: "Invalid task date.",
+        });
+      }
+      task.date = date;
+    }
+
+    if (recurring !== undefined) {
+      if (recurring && !task.template) {
+        // Convert to recurring task
+        const template = await TaskTemplate.create({
+          user: req.user._id,
+          title: task.title,
+          category: task.category,
+          recurring: true,
+          active: true,
+          startDate: task.date,
+        });
+        task.template = template._id;
+      } else if (!recurring && task.template) {
+        // Convert to one-time task
+        await TaskTemplate.updateOne(
+          { _id: task.template, user: req.user._id },
+          { active: false }
+        );
+        task.template = null;
+      }
+    }
+
     await task.save();
 
     // Update recurring template and future pending occurrences.
