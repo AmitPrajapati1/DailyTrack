@@ -139,8 +139,19 @@ export async function updateTask(req, res) {
         message: "Task not found.",
       });
     }
-
-    const { title, category, completed, scheduledTime, taskType, exerciseMetrics, notes } = req.body;
+    
+    const {
+      title,
+      category,
+      completed,
+      scheduledTime,
+      taskType,
+      exerciseMetrics,
+      notes,
+      date,
+      recurring,
+    } = req.body;
+    
     const templateUpdates = {};
 
     if (title !== undefined) {
