@@ -8,7 +8,6 @@ import {
   CalendarDays,
   Sparkles,
   TrendingUp,
-  BarChart3,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../services/api";

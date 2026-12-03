@@ -22,7 +22,7 @@ export default function AppShell() {
     { to: "/tasks", label: "My tasks", icon: ListChecks },
     { to: "/history", label: "History", icon: CalendarDays },
     { to: "/categories", label: "Categories", icon: Tags },
-    { to: "/statistics", label: "Statistics", icon: BarChart3 },
+    { to: "/statistics", label: "Statistics", icon: BarChart2 },
   ];
   const signOut = () => {
     logout();

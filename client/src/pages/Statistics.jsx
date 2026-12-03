@@ -100,7 +100,7 @@ export default function Statistics() {
       <section className="stats-grid mb-3">
         <div className="stat-card">
           <div className="stat-icon stat-purple">
-            <BarChart3 size={20} />
+            <BarChart2 size={20} />
           </div>
           <div>
             <span>Total tasks</span>
