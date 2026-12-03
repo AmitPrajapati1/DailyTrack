@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Check, Trash2, Repeat2, Calendar, Pencil, Clock, Dumbbell, FileText } from "lucide-react";
+import { Check, Trash2, Repeat2, Calendar, Pencil, Clock, Dumbbell, FileText, Calendar as CalendarIcon } from "lucide-react";
+
+const getDayName = (dateStr) => {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('en-US', { weekday: 'short' });
+};
 
 export default function TaskList({
   tasks,
@@ -60,7 +66,13 @@ export default function TaskList({
 
               {task.category?.name || "Other"}
 
-              {(task.recurring || task.template) && (
+              {task.date && task.date !== new Date().toISOString().split('T')[0] && (
+                <span className="date-label">
+                  <CalendarIcon size={12} /> {task.date}
+                </span>
+              )}
+
+              {(task.recurring || task.template) && !task.scheduledTime && (
                 <span className="repeat-label">
                   <Repeat2 size={12} /> Daily
                 </span>

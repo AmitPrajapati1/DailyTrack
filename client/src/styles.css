@@ -1339,25 +1339,31 @@ a {
 
 /* Task List Enhancements */
 .time-label,
-.exercise-label {
+.exercise-label,
+.date-label {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    padding: 2px 8px;
+    padding: 3px 10px;
     border-radius: 6px;
     margin-left: 8px;
 }
 
 .time-label {
-    background: #e0f2fe;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
     color: #0369a1;
 }
 
 .exercise-label {
-    background: #fef3c7;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
     color: #92400e;
+}
+
+.date-label {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #1e40af;
 }
 
 .task-details {
