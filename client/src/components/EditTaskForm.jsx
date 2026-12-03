@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Save, X, Clock, Dumbbell, FileText, CalendarDays } from "lucide-react";
+import { Save, X, Clock, Dumbbell, FileText, Calendar } from "lucide-react";
 
 export default function EditTaskForm({ task, categories, onSave, onClose }) {
   const [title, setTitle] = useState(task.title);
   const [category, setCategory] = useState(
     task.category?._id || task.category || "",
   );
+  const [recurring, setRecurring] = useState(task.recurring !== undefined ? task.recurring : true);
   const [scheduledDate, setScheduledDate] = useState(task.date || "");
   const [scheduledTime, setScheduledTime] = useState(task.scheduledTime || "");
   const [taskType, setTaskType] = useState(task.taskType || "general");
@@ -34,6 +35,7 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
       const payload = {
         title: title.trim(),
         category,
+        recurring,
         date: scheduledDate,
         scheduledTime: scheduledTime || null,
         taskType,
@@ -158,11 +160,26 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
           <input
             type="text"
             className="form-control"
-            placeholder="Add notes (optional)"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            maxLength="500"
+            maxLength={500}
           />
+        </div>
+
+        <div className="form-check mb-3">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            id="recurringToggle"
+            checked={recurring}
+            onChange={(e) => setRecurring(e.target.checked)}
+          />
+          <label className="form-check-label" htmlFor="recurringToggle">
+            Repeat every day
+          </label>
+          <small className="form-text text-muted d-block">
+            When enabled, this task will appear on future dates automatically.
+          </small>
         </div>
 
         <div className="d-flex gap-2">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, CheckCircle2, CircleDashed } from "lucide-react";
+import { Calendar, CheckCircle2, CircleDashed } from "lucide-react";
 import api from "../services/api";
 
 const readable = (date) =>
@@ -44,7 +44,7 @@ export default function History() {
         <div className="white-panel">
           <div className="empty-state">
             <div className="empty-icon">
-              <CalendarDays />
+              <Calendar />
             </div>
             <strong>Your history starts today</strong>
             <p>Tasks will appear here once you start adding them.</p>

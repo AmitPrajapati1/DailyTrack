@@ -213,7 +213,7 @@ a {
 .welcome-row h1,
 .page-heading h1 {
     font-family: Manrope, sans-serif;
-    font-size: 32px;
+    font-size: 36px;
     font-weight: 800;
     letter-spacing: -1.2px;
     margin: 0 0 7px;
@@ -222,7 +222,7 @@ a {
 .muted {
     color: var(--muted);
     margin: 0;
-    font-size: 15px;
+    font-size: 17px;
 }
 .wave {
     font-size: 22px;
@@ -573,7 +573,7 @@ a {
 .filter-toolbar .form-control {
     border-color: #e5ebe7;
     box-shadow: none;
-    font-size: 14px;
+    font-size: 16px;
     padding: 12px 14px;
 }
 .task-form .form-control:focus,
@@ -1334,7 +1334,7 @@ a {
 
 .task-notes input {
     flex: 1;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 /* Task List Enhancements */

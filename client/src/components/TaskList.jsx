@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Trash2, Repeat2, CalendarDays, Pencil, Clock, Dumbbell, FileText } from "lucide-react";
+import { Check, Trash2, Repeat2, Calendar, Pencil, Clock, Dumbbell, FileText } from "lucide-react";
 
 export default function TaskList({
   tasks,
