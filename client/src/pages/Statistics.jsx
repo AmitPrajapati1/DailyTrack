@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { BarChart3, TrendingUp, Calendar, Target } from "lucide-react";
-import { BarChart, Bar, LineChart, Line, PieChart, Pie, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import api from "../services/api";
-
-const COLORS = ["#6366f1", "#16a34a", "#f59e0b", "#ec4899", "#64748b"];
 
 export default function Statistics() {
   const [weeklyData, setWeeklyData] = useState([]);
@@ -135,7 +132,7 @@ export default function Statistics() {
         </div>
       </section>
 
-      {/* Weekly Progress Chart */}
+      {/* Weekly Progress - Simple Table */}
       <div className="white-panel mb-3">
         <div className="panel-heading">
           <div>
@@ -143,27 +140,29 @@ export default function Statistics() {
             <p className="muted">Tasks completed per day</p>
           </div>
         </div>
-        <div className="chart-container">
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={weeklyData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="day" stroke="#64748b" fontSize={12} />
-              <YAxis stroke="#64748b" fontSize={12} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#1e293b",
-                  border: "none",
-                  borderRadius: "8px",
-                  color: "#fff",
-                }}
-              />
-              <Bar dataKey="completed" fill="#6366f1" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="p-3">
+          <table className="table table-sm">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Completed</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {weeklyData.map((day, index) => (
+                <tr key={index}>
+                  <td>{day.day}</td>
+                  <td>{day.completed}</td>
+                  <td>{day.total}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
-      {/* Category Distribution */}
+      {/* Category Distribution - Simple List */}
       <div className="white-panel mb-3">
         <div className="panel-heading">
           <div>
@@ -171,33 +170,13 @@ export default function Statistics() {
             <p className="muted">Tasks by category</p>
           </div>
         </div>
-        <div className="chart-container">
-          <ResponsiveContainer width="100%" height={250}>
-            <PieChart>
-              <Pie
-                data={categoryData}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                outerRadius={80}
-                fill="#8884d8"
-                dataKey="value"
-              >
-                {categoryData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#1e293b",
-                  border: "none",
-                  borderRadius: "8px",
-                  color: "#fff",
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+        <div className="p-3">
+          {categoryData.map((cat, index) => (
+            <div key={index} className="d-flex justify-content-between align-items-center mb-2">
+              <span>{cat.name}</span>
+              <strong>{cat.value}</strong>
+            </div>
+          ))}
         </div>
       </div>
 
