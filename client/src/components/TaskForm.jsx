@@ -93,7 +93,7 @@ export default function TaskForm({ categories, onAdd, onClose, defaultDate }) {
       
       <div className="task-form-options">
         <div className="task-form-option">
-          <CalendarDays size={16} />
+          <Calendar size={16} />
           <input
             type="date"
             value={scheduledDate}

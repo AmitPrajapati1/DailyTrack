@@ -3,7 +3,7 @@ import {
   CheckCircle2,
   LayoutDashboard,
   ListChecks,
-  CalendarDays,
+  Calendar,
   Tags,
   LogOut,
   UserRound,
@@ -21,7 +21,7 @@ export default function AppShell() {
   const links = [
     { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/tasks", label: "My tasks", icon: ListChecks },
-    { to: "/history", label: "History", icon: CalendarDays },
+    { to: "/history", label: "History", icon: Calendar },
     { to: "/categories", label: "Categories", icon: Tags },
     { to: "/statistics", label: "Statistics", icon: UserRound },
   ];

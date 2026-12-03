@@ -56,7 +56,7 @@ export default function History() {
             <article className="history-card" key={day.date}>
               <div className="history-date">
                 <div className="history-date-icon">
-                  <CalendarDays size={19} />
+                  <Calendar size={19} />
                 </div>
                 <div>
                   <strong>{readable(day.date)}</strong>

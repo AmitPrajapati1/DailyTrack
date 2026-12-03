@@ -5,7 +5,7 @@ import {
   CircleDashed,
   ListTodo,
   Plus,
-  CalendarDays,
+  Calendar,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
@@ -176,7 +176,7 @@ export default function Dashboard() {
         </div>
 
         <div className="date-picker-wrap">
-          <CalendarDays size={17} />
+          <Calendar size={17} />
 
           <input
             type="date"

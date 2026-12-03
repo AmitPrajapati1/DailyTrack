@@ -23,7 +23,7 @@ export default function TaskList({
     return (
       <div className="empty-state">
         <div className="empty-icon">
-          <CalendarDays size={25} />
+          <Calendar size={25} />
         </div>
         <strong>Nothing on your list yet</strong>
         <p>{emptyText}</p>
