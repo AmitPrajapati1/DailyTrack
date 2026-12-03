@@ -9,6 +9,7 @@ import {
   UserRound,
   Menu,
   X,
+  // BarChart2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
@@ -22,7 +23,7 @@ export default function AppShell() {
     { to: "/tasks", label: "My tasks", icon: ListChecks },
     { to: "/history", label: "History", icon: CalendarDays },
     { to: "/categories", label: "Categories", icon: Tags },
-    { to: "/statistics", label: "Statistics", icon: BarChart2 },
+    { to: "/statistics", label: "Statistics", icon: UserRound },
   ];
   const signOut = () => {
     logout();

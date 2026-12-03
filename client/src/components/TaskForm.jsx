@@ -21,6 +21,7 @@ export default function TaskForm({ categories, onAdd, onClose }) {
         title: title.trim(),
         category,
         recurring,
+        date: scheduledDate || defaultDate,
         scheduledTime: scheduledTime || null,
         taskType,
         notes: notes.trim(),
@@ -35,6 +36,7 @@ export default function TaskForm({ categories, onAdd, onClose }) {
       
       await onAdd(payload);
       setTitle("");
+      setScheduledDate(defaultDate || "");
       setScheduledTime("");
       setTaskType("general");
       setExerciseDuration("");
@@ -90,6 +92,17 @@ export default function TaskForm({ categories, onAdd, onClose }) {
       
       <div className="task-form-options">
         <div className="task-form-option">
+          <Calendar size={16} />
+          <input
+            type="date"
+            value={scheduledDate}
+            onChange={(e) => setScheduledDate(e.target.value)}
+            className="form-control form-control-sm"
+          />
+          <small>Date</small>
+        </div>
+
+        <div className="task-form-option">
           <Clock size={16} />
           <input
             type="time"
@@ -97,7 +110,7 @@ export default function TaskForm({ categories, onAdd, onClose }) {
             onChange={(e) => setScheduledTime(e.target.value)}
             className="form-control form-control-sm"
           />
-          <small>Scheduled time</small>
+          <small>Time</small>
         </div>
 
         <div className="task-form-option">

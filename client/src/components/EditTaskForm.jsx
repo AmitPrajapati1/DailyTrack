@@ -6,6 +6,7 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
   const [category, setCategory] = useState(
     task.category?._id || task.category || "",
   );
+  const [scheduledDate, setScheduledDate] = useState(task.date || "");
   const [scheduledTime, setScheduledTime] = useState(task.scheduledTime || "");
   const [taskType, setTaskType] = useState(task.taskType || "general");
   const [exerciseDuration, setExerciseDuration] = useState(
@@ -33,6 +34,7 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
       const payload = {
         title: title.trim(),
         category,
+        date: scheduledDate,
         scheduledTime: scheduledTime || null,
         taskType,
         notes: notes.trim(),
@@ -89,6 +91,17 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
             </option>
           ))}
         </select>
+
+        <label className="form-label">Scheduled date</label>
+        <div className="input-group mb-3">
+          <span className="input-group-text"><Calendar size={16} /></span>
+          <input
+            type="date"
+            className="form-control"
+            value={scheduledDate}
+            onChange={(e) => setScheduledDate(e.target.value)}
+          />
+        </div>
 
         <label className="form-label">Scheduled time</label>
         <div className="input-group mb-3">

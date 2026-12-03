@@ -3,16 +3,23 @@
 :root {
     font-family: "DM Sans", sans-serif;
     color: #17211d;
-    background: #f6f8fc;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     font-weight: 400;
-    --ink: #17211d;
-    --muted: #7b8782;
-    --green: #16865b;
-    --green-dark: #106b48;
-    --line: #e9eeeb;
-    --surface: #fff;
+    --ink: #1a1a2e;
+    --muted: #6b7280;
+    --green: #10b981;
+    --green-dark: #059669;
+    --line: #e5e7eb;
+    --surface: #ffffff;
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --accent: #8b5cf6;
+    --accent-dark: #7c3aed;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
 }
 * {
     box-sizing: border-box;
@@ -42,12 +49,13 @@ a {
     position: fixed;
     inset: 0 auto 0 0;
     width: 252px;
-    background: #fff;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
     border-right: 1px solid var(--line);
     padding: 28px 18px 18px;
     display: flex;
     flex-direction: column;
     z-index: 20;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.06);
 }
 .brand {
     display: flex;
@@ -90,12 +98,14 @@ a {
     transition: 0.2s;
 }
 .side-nav a:hover {
-    background: #f4f8f5;
-    color: var(--green);
+    background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%);
+    color: var(--primary);
+    transform: translateX(4px);
 }
 .side-nav a.active {
-    background: #eaf6ef;
-    color: #147a51;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
 }
 .sidebar-bottom {
     margin-top: auto;
@@ -1443,6 +1453,7 @@ a {
 }
 
 .logout-settings:hover {
-    background: #e2e8f0;
-    color: var(--ink);
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: var(--danger);
+    border-color: var(--danger);
 }

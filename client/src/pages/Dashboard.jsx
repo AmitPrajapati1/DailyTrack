@@ -46,7 +46,7 @@ export default function Dashboard() {
     percentage: 0,
   });
 
-  const [weeklyData, setWeeklyData] = useState([]);
+  const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
   const [loading, setLoading] = useState(true);
@@ -303,6 +303,7 @@ export default function Dashboard() {
             categories={categories}
             onAdd={addTask}
             onClose={() => setShowForm(false)}
+            defaultDate={date}
           />
         )}
 
