@@ -209,6 +209,10 @@ export async function updateTask(req, res) {
         });
       }
       task.date = date;
+      // If this is a recurring task, update the template's startDate
+      if (task.template) {
+        templateUpdates.startDate = date;
+      }
     }
 
     if (recurring !== undefined) {
@@ -231,6 +235,9 @@ export async function updateTask(req, res) {
         );
         task.template = null;
       }
+    } else if (recurring === undefined && !task.template && task.recurring) {
+      // Ensure recurring flag is set for non-template tasks that should be recurring
+      task.recurring = true;
     }
 
     await task.save();
