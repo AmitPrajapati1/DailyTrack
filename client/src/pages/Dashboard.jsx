@@ -82,7 +82,7 @@ export default function Dashboard() {
     try {
       await api.post("/tasks", {
         ...payload,
-        date,
+        date: payload.date || date,
       });
 
       setShowForm(false);

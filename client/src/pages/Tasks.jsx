@@ -36,7 +36,10 @@ export default function Tasks() {
     load();
   }, [date]);
   const add = async (payload) => {
-    await api.post("/tasks", { ...payload, date });
+    await api.post("/tasks", {
+      ...payload,
+      date: payload.date || date,
+    });
     await load();
   };
   const toggle = async (task) => {
