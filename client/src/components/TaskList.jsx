@@ -60,7 +60,7 @@ export default function TaskList({
 
               {task.category?.name || "Other"}
 
-              {task.template && (
+              {(task.recurring || task.template) && (
                 <span className="repeat-label">
                   <Repeat2 size={12} /> Daily
                 </span>

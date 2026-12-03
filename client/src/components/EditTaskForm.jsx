@@ -6,7 +6,7 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
   const [category, setCategory] = useState(
     task.category?._id || task.category || "",
   );
-  const [recurring, setRecurring] = useState(task.recurring !== undefined ? task.recurring : true);
+  const [recurring, setRecurring] = useState(task.recurring !== undefined ? task.recurring : (task.template ? true : false));
   const [scheduledDate, setScheduledDate] = useState(task.date || "");
   const [scheduledTime, setScheduledTime] = useState(task.scheduledTime || "");
   const [taskType, setTaskType] = useState(task.taskType || "general");
@@ -36,7 +36,7 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
         title: title.trim(),
         category,
         recurring,
-        date: scheduledDate,
+        date: scheduledDate || task.date,
         scheduledTime: scheduledTime || null,
         taskType,
         notes: notes.trim(),
