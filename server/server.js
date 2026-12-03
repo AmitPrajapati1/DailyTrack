@@ -12,7 +12,7 @@ const app = express();
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://client-alpha-rose-77.vercel.app"
+  "https://dailytrackactivity.vercel.app"
 ];
 
 // CORS configuration
