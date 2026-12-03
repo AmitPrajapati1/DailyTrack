@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Save, X, Clock, Dumbbell, FileText } from "lucide-react";
+import { Save, X, Clock, Dumbbell, FileText, CalendarDays } from "lucide-react";
 
 export default function EditTaskForm({ task, categories, onSave, onClose }) {
   const [title, setTitle] = useState(task.title);
@@ -94,7 +94,7 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
 
         <label className="form-label">Scheduled date</label>
         <div className="input-group mb-3">
-          <span className="input-group-text"><Calendar size={16} /></span>
+          <span className="input-group-text"><CalendarDays size={16} /></span>
           <input
             type="date"
             className="form-control"

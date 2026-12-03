@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Plus, X, Clock, Dumbbell, FileText } from "lucide-react";
+import { Plus, X, Clock, Dumbbell, FileText, Calendar } from "lucide-react";
 
-export default function TaskForm({ categories, onAdd, onClose }) {
+export default function TaskForm({ categories, onAdd, onClose, defaultDate }) {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(categories[0]?._id || "");
   const [recurring, setRecurring] = useState(true);
+  const [scheduledDate, setScheduledDate] = useState(defaultDate || "");
   const [scheduledTime, setScheduledTime] = useState("");
   const [taskType, setTaskType] = useState("general");
   const [exerciseDuration, setExerciseDuration] = useState("");
@@ -92,7 +93,7 @@ export default function TaskForm({ categories, onAdd, onClose }) {
       
       <div className="task-form-options">
         <div className="task-form-option">
-          <Calendar size={16} />
+          <CalendarDays size={16} />
           <input
             type="date"
             value={scheduledDate}
