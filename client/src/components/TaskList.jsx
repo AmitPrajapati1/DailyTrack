@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Trash2, Repeat2, CalendarDays, Pencil } from "lucide-react";
+import { Check, Trash2, Repeat2, CalendarDays, Pencil, Clock, Dumbbell, FileText } from "lucide-react";
 
 export default function TaskList({
   tasks,
@@ -65,7 +65,39 @@ export default function TaskList({
                   <Repeat2 size={12} /> Daily
                 </span>
               )}
+
+              {task.scheduledTime && (
+                <span className="time-label">
+                  <Clock size={12} /> {task.scheduledTime}
+                </span>
+              )}
+
+              {task.taskType === "exercise" && (
+                <span className="exercise-label">
+                  <Dumbbell size={12} /> Exercise
+                </span>
+              )}
             </div>
+
+            {(task.exerciseMetrics?.duration || task.exerciseMetrics?.repetitions || task.notes) && (
+              <div className="task-details">
+                {task.exerciseMetrics?.duration && (
+                  <span className="detail-item">
+                    <Clock size={12} /> {task.exerciseMetrics.duration} min
+                  </span>
+                )}
+                {task.exerciseMetrics?.repetitions && (
+                  <span className="detail-item">
+                    <Dumbbell size={12} /> {task.exerciseMetrics.repetitions} reps
+                  </span>
+                )}
+                {task.notes && (
+                  <span className="detail-item">
+                    <FileText size={12} /> {task.notes}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="d-flex gap-2">

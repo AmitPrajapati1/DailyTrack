@@ -51,6 +51,7 @@ export async function register(req, res) {
         user: publicUser(user),
       });
   } catch (error) {
+    console.error("Registration error:", error);
     res.status(500).json({ message: error.message || "Unable to register." });
   }
 }
@@ -80,6 +81,98 @@ export async function login(req, res) {
 
 export function me(req, res) {
   res.json({ user: publicUser(req.user) });
+}
+
+export async function updateProfile(req, res) {
+  try {
+    const { name } = req.body;
+    if (!name?.trim()) {
+      return res.status(400).json({ message: "Name is required." });
+    }
+    req.user.name = name.trim();
+    await req.user.save();
+    res.json({
+      message: "Profile updated successfully.",
+      user: publicUser(req.user),
+    });
+  } catch (error) {
+    console.error("Profile update error:", error);
+    res.status(500).json({ message: error.message || "Unable to update profile." });
+  }
+}
+
+export async function changePassword(req, res) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: "Current password and new password are required." });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ message: "Password must be at least 8 characters." });
+    }
+    const user = await User.findById(req.user._id).select("+password");
+    if (!(await bcrypt.compare(currentPassword, user.password))) {
+      return res.status(401).json({ message: "Current password is incorrect." });
+    }
+    user.password = await bcrypt.hash(newPassword, 12);
+    await user.save();
+    res.json({ message: "Password changed successfully." });
+  } catch (error) {
+    console.error("Password change error:", error);
+    res.status(500).json({ message: error.message || "Unable to change password." });
+  }
+}
+
+export async function forgotPassword(req, res) {
+  try {
+    const { email } = req.body;
+    if (!email?.trim()) {
+      return res.status(400).json({ message: "Email is required." });
+    }
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    if (!user) {
+      return res.status(404).json({ message: "No account found with this email." });
+    }
+    const resetToken = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpires = new Date(Date.now() + 3600000); // 1 hour
+    await user.save();
+    res.json({
+      message: "Password reset token generated. (In production, send this via email)",
+      resetToken,
+      email: user.email,
+    });
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    res.status(500).json({ message: error.message || "Unable to process request." });
+  }
+}
+
+export async function resetPassword(req, res) {
+  try {
+    const { token, newPassword } = req.body;
+    if (!token || !newPassword) {
+      return res.status(400).json({ message: "Token and new password are required." });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ message: "Password must be at least 8 characters." });
+    }
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: Date.now() },
+    }).select("+password");
+    if (!user) {
+      return res.status(400).json({ message: "Invalid or expired reset token." });
+    }
+    user.password = await bcrypt.hash(newPassword, 12);
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+    res.json({ message: "Password reset successfully." });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    res.status(500).json({ message: error.message || "Unable to reset password." });
+  }
 }
 
 export async function deleteAccount(req, res) {

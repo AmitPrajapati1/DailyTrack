@@ -4,10 +4,12 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AppShell from "./components/AppShell";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
 import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
 import History from "./pages/History";
 import Categories from "./pages/Categories";
+import Statistics from "./pages/Statistics";
 import Settings from "./pages/Settings";
 
 function PublicOnly({ children }) {
@@ -41,12 +43,21 @@ export default function App() {
             </PublicOnly>
           }
         />
+        <Route
+          path="/forgot-password"
+          element={
+            <PublicOnly>
+              <ForgotPassword />
+            </PublicOnly>
+          }
+        />
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
             <Route index element={<Dashboard />} />
             <Route path="/tasks" element={<Tasks />} />
             <Route path="/history" element={<History />} />
             <Route path="/categories" element={<Categories />} />
+            <Route path="/statistics" element={<Statistics />} />
             <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>

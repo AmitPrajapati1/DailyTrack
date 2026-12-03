@@ -66,6 +66,10 @@ export async function createTask(req, res) {
       category,
       recurring = true,
       date = localDateString(),
+      scheduledTime,
+      taskType = "general",
+      exerciseMetrics,
+      notes,
     } = req.body;
     if (!title?.trim())
       return res.status(400).json({ message: "Task title is required." });
@@ -78,6 +82,26 @@ export async function createTask(req, res) {
     if (!categoryDoc)
       return res.status(400).json({ message: "Choose a valid category." });
 
+    const taskData = {
+      user: req.user._id,
+      title: title.trim(),
+      category: categoryDoc._id,
+      date,
+      completed: false,
+      scheduledTime: scheduledTime || null,
+      taskType,
+      notes: notes?.trim() || "",
+    };
+
+    if (taskType === "exercise" && exerciseMetrics) {
+      taskData.exerciseMetrics = {
+        duration: exerciseMetrics.duration || null,
+        repetitions: exerciseMetrics.repetitions || null,
+        completedDuration: 0,
+        completedRepetitions: 0,
+      };
+    }
+
     if (recurring) {
       const template = await TaskTemplate.create({
         user: req.user._id,
@@ -87,25 +111,13 @@ export async function createTask(req, res) {
         active: true,
         startDate: date,
       });
-      const dailyTask = await DailyTask.create({
-        user: req.user._id,
-        template: template._id,
-        title: template.title,
-        category: template.category,
-        date,
-        completed: false,
-      });
+      taskData.template = template._id;
+      const dailyTask = await DailyTask.create(taskData);
       const populated = await dailyTask.populate("category", "name color");
       return res.status(201).json({ task: populated, recurring: true });
     }
 
-    const task = await DailyTask.create({
-      user: req.user._id,
-      title: title.trim(),
-      category: categoryDoc._id,
-      date,
-      completed: false,
-    });
+    const task = await DailyTask.create(taskData);
     await task.populate("category", "name color");
     res.status(201).json({ task, recurring: false });
   } catch (error) {
@@ -128,7 +140,7 @@ export async function updateTask(req, res) {
       });
     }
 
-    const { title, category, completed } = req.body;
+    const { title, category, completed, scheduledTime, taskType, exerciseMetrics, notes } = req.body;
     const templateUpdates = {};
 
     if (title !== undefined) {
@@ -167,6 +179,27 @@ export async function updateTask(req, res) {
 
       task.completed = completed;
       task.completedAt = completed ? new Date() : null;
+    }
+
+    if (scheduledTime !== undefined) {
+      task.scheduledTime = scheduledTime || null;
+    }
+
+    if (taskType !== undefined) {
+      task.taskType = taskType;
+    }
+
+    if (exerciseMetrics !== undefined) {
+      task.exerciseMetrics = {
+        duration: exerciseMetrics.duration || null,
+        repetitions: exerciseMetrics.repetitions || null,
+        completedDuration: task.exerciseMetrics?.completedDuration || 0,
+        completedRepetitions: task.exerciseMetrics?.completedRepetitions || 0,
+      };
+    }
+
+    if (notes !== undefined) {
+      task.notes = notes?.trim() || "";
     }
 
     await task.save();
@@ -258,5 +291,37 @@ export async function getHistory(req, res) {
     res
       .status(500)
       .json({ message: error.message || "Unable to load history." });
+  }
+}
+
+export async function getWeeklyStats(req, res) {
+  try {
+    const today = new Date();
+    const weeklyData = [];
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+      const dateString = localDateString(date);
+      
+      const tasks = await DailyTask.find({ 
+        user: req.user._id, 
+        date: dateString 
+      });
+      
+      const completed = tasks.filter(t => t.completed).length;
+      
+      weeklyData.push({
+        day: dayNames[date.getDay()],
+        date: dateString,
+        completed,
+        total: tasks.length,
+      });
+    }
+    
+    res.json({ weeklyData });
+  } catch (error) {
+    res.status(500).json({ message: error.message || "Unable to load weekly stats." });
   }
 }

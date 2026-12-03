@@ -1261,3 +1261,188 @@ a {
     margin-bottom: 18px;
     padding: 22px;
 }
+
+/* Task Form Enhancements */
+.task-form-options {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.task-form-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 140px;
+}
+
+.task-form-option small {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 4px;
+}
+
+.exercise-metrics {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.exercise-metric {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 120px;
+}
+
+.exercise-metric span {
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.task-notes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.task-notes input {
+    flex: 1;
+}
+
+/* Task List Enhancements */
+.time-label,
+.exercise-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-left: 8px;
+}
+
+.time-label {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.exercise-label {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.task-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.detail-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    background: #f1f5f9;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+/* Charts Section */
+.charts-section {
+    margin-bottom: 24px;
+}
+
+.chart-container {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--line);
+}
+
+/* Settings Enhancements */
+.settings-card {
+    padding: 24px;
+}
+
+.settings-card .avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.settings-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.settings-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 10px;
+    margin-bottom: 16px;
+}
+
+.settings-info strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.settings-info p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.danger-zone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.danger-zone strong {
+    display: block;
+    color: #dc2626;
+}
+
+.danger-zone p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.logout-settings {
+    margin-top: 16px;
+    width: 100%;
+    padding: 10px;
+    background: #f1f5f9;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--muted);
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.logout-settings:hover {
+    background: #e2e8f0;
+    color: var(--ink);
+}

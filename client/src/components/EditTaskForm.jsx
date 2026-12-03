@@ -1,11 +1,20 @@
 import { useState } from "react";
-import { Save, X } from "lucide-react";
+import { Save, X, Clock, Dumbbell, FileText } from "lucide-react";
 
 export default function EditTaskForm({ task, categories, onSave, onClose }) {
   const [title, setTitle] = useState(task.title);
   const [category, setCategory] = useState(
     task.category?._id || task.category || "",
   );
+  const [scheduledTime, setScheduledTime] = useState(task.scheduledTime || "");
+  const [taskType, setTaskType] = useState(task.taskType || "general");
+  const [exerciseDuration, setExerciseDuration] = useState(
+    task.exerciseMetrics?.duration?.toString() || "",
+  );
+  const [exerciseReps, setExerciseReps] = useState(
+    task.exerciseMetrics?.repetitions?.toString() || "",
+  );
+  const [notes, setNotes] = useState(task.notes || "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -21,10 +30,22 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
     setBusy(true);
 
     try {
-      await onSave({
+      const payload = {
         title: title.trim(),
         category,
-      });
+        scheduledTime: scheduledTime || null,
+        taskType,
+        notes: notes.trim(),
+      };
+
+      if (taskType === "exercise") {
+        payload.exerciseMetrics = {
+          duration: exerciseDuration ? parseInt(exerciseDuration) : null,
+          repetitions: exerciseReps ? parseInt(exerciseReps) : null,
+        };
+      }
+
+      await onSave(payload);
       onClose();
     } catch (err) {
       setError(err.response?.data?.message || "Unable to update task.");
@@ -68,6 +89,68 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
             </option>
           ))}
         </select>
+
+        <label className="form-label">Scheduled time</label>
+        <div className="input-group mb-3">
+          <span className="input-group-text"><Clock size={16} /></span>
+          <input
+            type="time"
+            className="form-control"
+            value={scheduledTime}
+            onChange={(e) => setScheduledTime(e.target.value)}
+          />
+        </div>
+
+        <label className="form-label">Task type</label>
+        <select
+          className="form-select mb-3"
+          value={taskType}
+          onChange={(e) => setTaskType(e.target.value)}
+        >
+          <option value="general">General Task</option>
+          <option value="exercise">Exercise</option>
+        </select>
+
+        {taskType === "exercise" && (
+          <div className="exercise-metrics mb-3">
+            <label className="form-label">Exercise metrics</label>
+            <div className="d-flex gap-2">
+              <div className="flex-grow-1">
+                <input
+                  type="number"
+                  className="form-control"
+                  placeholder="Duration (min)"
+                  value={exerciseDuration}
+                  onChange={(e) => setExerciseDuration(e.target.value)}
+                  min="1"
+                />
+              </div>
+              <div className="flex-grow-1">
+                <input
+                  type="number"
+                  className="form-control"
+                  placeholder="Repetitions"
+                  value={exerciseReps}
+                  onChange={(e) => setExerciseReps(e.target.value)}
+                  min="1"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        <label className="form-label">Notes</label>
+        <div className="input-group mb-3">
+          <span className="input-group-text"><FileText size={16} /></span>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Add notes (optional)"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            maxLength="500"
+          />
+        </div>
 
         <div className="d-flex gap-2">
           <button

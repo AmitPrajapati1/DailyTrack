@@ -10,15 +10,17 @@ import categoryRoutes from "./routes/categoryRoutes.js";
 
 const app = express();
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "https://dailytrackactivity.vercel.app"
-];
-
-// CORS configuration
+// CORS configuration - allow all origins for deployment flexibility
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: function (origin, callback) {
+      // Allow requests with no origin (like mobile apps, curl, Postman)
+      if (!origin) return callback(null, true);
+      // Allow localhost for development
+      if (origin.includes("localhost")) return callback(null, true);
+      // Allow all origins in production (you can restrict this later)
+      return callback(null, true);
+    },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true

@@ -19,7 +19,9 @@ export default function Register() {
       await register(form);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to create account.");
+      console.error("Registration error:", err);
+      const errorMessage = err.response?.data?.message || err.message || "Unable to create account.";
+      setError(errorMessage);
     } finally {
       setBusy(false);
     }

@@ -20,6 +20,19 @@ const dailyTaskSchema = new mongoose.Schema(
       required: true,
     },
     date: { type: String, required: true, index: true },
+    scheduledTime: { type: String, default: null }, // HH:MM format
+    taskType: { 
+      type: String, 
+      enum: ["general", "exercise"],
+      default: "general"
+    },
+    exerciseMetrics: {
+      duration: { type: Number, default: null }, // in minutes
+      repetitions: { type: Number, default: null },
+      completedDuration: { type: Number, default: 0 },
+      completedRepetitions: { type: Number, default: 0 },
+    },
+    notes: { type: String, default: "", trim: true, maxlength: 500 },
     completed: { type: Boolean, default: false },
     completedAt: { type: Date, default: null },
   },

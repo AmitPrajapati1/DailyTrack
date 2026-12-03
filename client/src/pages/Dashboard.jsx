@@ -7,8 +7,11 @@ import {
   Plus,
   CalendarDays,
   Sparkles,
+  TrendingUp,
+  BarChart3,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import TaskForm from "../components/TaskForm";
@@ -45,6 +48,9 @@ export default function Dashboard() {
     percentage: 0,
   });
 
+  const [weeklyData, setWeeklyData] = useState([]);
+  const [categoryData, setCategoryData] = useState([]);
+
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
@@ -57,14 +63,26 @@ export default function Dashboard() {
     setError("");
 
     try {
-      const [dayRes, catRes] = await Promise.all([
+      const [dayRes, catRes, weekRes] = await Promise.all([
         api.get(`/tasks/day?date=${date}`),
         api.get("/categories"),
+        api.get("/tasks/weekly"),
       ]);
 
       setTasks(dayRes.data.tasks);
       setSummary(dayRes.data.summary);
       setCategories(catRes.data.categories);
+      setWeeklyData(weekRes.data.weeklyData || []);
+      
+      // Calculate category distribution
+      const categoryStats = {};
+      tasks.forEach(task => {
+        const catName = task.category?.name || "Other";
+        categoryStats[catName] = (categoryStats[catName] || 0) + 1;
+      });
+      setCategoryData(
+        Object.entries(categoryStats).map(([name, value]) => ({ name, value }))
+      );
     } catch (err) {
       setError(err.response?.data?.message || "Could not load your tasks.");
     } finally {
@@ -268,6 +286,49 @@ export default function Dashboard() {
             <strong>{summary.pending}</strong>
             <small>One step at a time</small>
           </div>
+        </div>
+      </section>
+
+      {/* Weekly Progress Chart */}
+      <section className="charts-section">
+        <div className="panel-heading">
+          <div>
+            <div className="eyebrow">YOUR PROGRESS</div>
+            <h3>Weekly Overview</h3>
+            <p className="muted">Track your completion over the past 7 days</p>
+          </div>
+        </div>
+        <div className="chart-container">
+          <ResponsiveContainer width="100%" height={200}>
+            <LineChart data={weeklyData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis 
+                dataKey="day" 
+                stroke="#64748b"
+                fontSize={12}
+              />
+              <YAxis 
+                stroke="#64748b"
+                fontSize={12}
+              />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: '#1e293b',
+                  border: 'none',
+                  borderRadius: '8px',
+                  color: '#fff'
+                }}
+              />
+              <Line 
+                type="monotone" 
+                dataKey="completed" 
+                stroke="#6366f1" 
+                strokeWidth={2}
+                dot={{ fill: '#6366f1', r: 4 }}
+                activeDot={{ r: 6 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
       </section>
 
