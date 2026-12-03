@@ -37,7 +37,7 @@ export default function TaskForm({ categories, onAdd, onClose, defaultDate }) {
       
       await onAdd(payload);
       setTitle("");
-      setScheduledDate(defaultDate || "");
+      setScheduledDate(defaultDate || new Date().toISOString().split('T')[0]);
       setScheduledTime("");
       setTaskType("general");
       setExerciseDuration("");

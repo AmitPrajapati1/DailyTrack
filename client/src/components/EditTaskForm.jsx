@@ -36,7 +36,7 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
         title: title.trim(),
         category,
         recurring,
-        date: scheduledDate || task.date,
+        date: scheduledDate,
         scheduledTime: scheduledTime || null,
         taskType,
         notes: notes.trim(),
