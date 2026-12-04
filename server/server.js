@@ -8,6 +8,7 @@ import authRoutes from "./routes/authRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import exerciseRoutes from "./routes/exerciseRoutes.js";
+import feedbackRoutes from "./routes/feedbackRoutes.js";
 
 const app = express();
 
@@ -48,6 +49,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/exercises", exerciseRoutes);
+app.use("/api/feedback", feedbackRoutes);
 
 // Error handler
 app.use((err, _req, res, _next) => {

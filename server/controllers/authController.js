@@ -9,6 +9,7 @@ import ExerciseOccurrence from "../models/ExerciseOccurrence.js";
 import RecurrenceRule from "../models/RecurrenceRule.js";
 import Notification from "../models/Notification.js";
 import UserPreferences from "../models/UserPreferences.js";
+import { isAdminEmail } from "../utils/access.js";
 
 const issueToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
@@ -16,6 +17,7 @@ const publicUser = (user) => ({
   id: user._id,
   name: user.name,
   email: user.email,
+  isAdmin: isAdminEmail(user.email),
   timezone: user.timezone || "UTC",
   dateFormat: user.dateFormat || "YYYY-MM-DD",
   timeFormat: user.timeFormat || "12h",

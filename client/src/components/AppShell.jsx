@@ -15,6 +15,8 @@ import {
   X,
   PanelLeftClose,
   PanelLeftOpen,
+  MessageSquareText,
+  ShieldCheck,
   // BarChart2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -36,7 +38,9 @@ export default function AppShell() {
     { to: "/history", label: "History", icon: Calendar },
     { to: "/categories", label: "Categories", icon: Tags },
     { to: "/statistics", label: "Statistics", icon: UserRound },
+    { to: "/feedback", label: "Share feedback", icon: MessageSquareText },
   ];
+  if (user?.isAdmin) links.push({ to: "/admin/feedback", label: "Feedback inbox", icon: ShieldCheck });
   const signOut = () => {
     logout();
     navigate("/login");

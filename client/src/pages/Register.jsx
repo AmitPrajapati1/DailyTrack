@@ -17,6 +17,7 @@ export default function Register() {
     setBusy(true);
     try {
       await register(form);
+      localStorage.setItem("dailytrack_show_onboarding", "1");
       navigate("/", { replace: true });
     } catch (err) {
       console.error("Registration error:", err);

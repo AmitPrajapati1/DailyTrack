@@ -52,6 +52,7 @@ export default function Dashboard() {
 
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [showOnboarding, setShowOnboarding] = useState(() => localStorage.getItem("dailytrack_show_onboarding") === "1");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -241,6 +242,20 @@ export default function Dashboard() {
           />
         </div>
       </div>
+
+      {showOnboarding && (
+        <section className="onboarding-banner" role="dialog" aria-label="Quick start guide">
+          <div>
+            <div className="eyebrow">WELCOME TO DAILYTRACK</div>
+            <h2>Your private dashboard is ready</h2>
+            <p>Add your first activity, choose a schedule, mark it complete, and find future plans in Upcoming.</p>
+          </div>
+          <div className="onboarding-actions">
+            <button className="btn btn-primary-custom" onClick={() => { setShowForm(true); setShowOnboarding(false); localStorage.removeItem("dailytrack_show_onboarding"); }}>Add first activity</button>
+            <button className="btn btn-light" onClick={() => { setShowOnboarding(false); localStorage.removeItem("dailytrack_show_onboarding"); }}>Skip</button>
+          </div>
+        </section>
+      )}
 
       {/* Progress Banner */}
       <section className="progress-banner">

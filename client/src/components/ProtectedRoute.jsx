@@ -9,5 +9,5 @@ export default function ProtectedRoute() {
         <div className="spinner-border text-success" />
       </div>
     );
-  return user ? <Outlet /> : <Navigate to="/login" replace />;
+  return user ? <Outlet /> : <Navigate to="/welcome" replace />;
 }
