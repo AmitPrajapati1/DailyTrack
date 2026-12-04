@@ -9,20 +9,31 @@ const readable = (date) =>
     month: "short",
     year: "numeric",
   });
+const todayString = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 
 export default function History() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [period, setPeriod] = useState("30");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
   useEffect(() => {
+    const end = new Date(); const from = new Date(end);
+    if (period === "today") from.setDate(end.getDate());
+    else if (period === "yesterday") { from.setDate(end.getDate() - 1); end.setDate(end.getDate() - 1); }
+    else if (period === "7") from.setDate(end.getDate() - 6);
+    else if (period === "30") from.setDate(end.getDate() - 29);
+    const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const range = period === "custom" ? `?from=${customFrom}&to=${customTo}` : `?from=${fmt(from)}&to=${fmt(end)}`;
     api
-      .get("/tasks/history")
+      .get(`/tasks/history${range}`)
       .then(({ data }) => setHistory(data.history))
       .catch((e) =>
         setError(e.response?.data?.message || "Unable to load history."),
       )
       .finally(() => setLoading(false));
-  }, []);
+  }, [period, customFrom, customTo]);
   return (
     <div className="content-page">
       <div className="page-heading">
@@ -34,6 +45,7 @@ export default function History() {
           </p>
         </div>
       </div>
+      <div className="filter-toolbar history-filters"><select className="form-select date-control" value={period} onChange={(e) => setPeriod(e.target.value)}><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom range</option></select>{period === "custom" && <><input className="form-control date-control" type="date" value={customFrom} onChange={(e)=>setCustomFrom(e.target.value)}/><input className="form-control date-control" type="date" value={customTo} onChange={(e)=>setCustomTo(e.target.value)}/></>}</div>
       {error && <div className="alert alert-danger">{error}</div>}
       {loading ? (
         <div className="loading-line">
@@ -82,14 +94,14 @@ export default function History() {
                 {day.tasks.map((task) => (
                   <span
                     key={task._id}
-                    className={task.completed ? "chip-done" : "chip-pending"}
+                    className={task.status === "skipped" ? "chip-skipped" : task.completed || task.status === "completed" ? "chip-done" : "chip-pending"}
                   >
-                    {task.completed ? (
+                    {task.completed || task.status === "completed" ? (
                       <CheckCircle2 size={13} />
                     ) : (
                       <CircleDashed size={13} />
                     )}{" "}
-                    {task.title}
+                    {task.title}{task.status === "skipped" ? " · skipped" : !task.completed && task.date < todayString() ? " · missed" : ""}
                   </span>
                 ))}
               </div>

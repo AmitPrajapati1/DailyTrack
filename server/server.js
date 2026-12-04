@@ -7,6 +7,7 @@ import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
+import exerciseRoutes from "./routes/exerciseRoutes.js";
 
 const app = express();
 
@@ -17,9 +18,13 @@ app.use(
       // Allow requests with no origin (like mobile apps, curl, Postman)
       if (!origin) return callback(null, true);
       // Allow localhost for development
-      if (origin.includes("localhost")) return callback(null, true);
-      // Allow all origins in production (you can restrict this later)
-      return callback(null, true);
+      try {
+        const hostname = new URL(origin).hostname;
+        if (hostname === "localhost" || hostname === "127.0.0.1") return callback(null, true);
+      } catch { return callback(new Error("Invalid request origin.")); }
+      const allowed = (process.env.CLIENT_URL || "").split(",").map((url) => url.trim()).filter(Boolean);
+      if (allowed.includes(origin)) return callback(null, true);
+      return callback(new Error("Origin is not allowed by CORS."));
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -42,6 +47,7 @@ app.get("/", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/exercises", exerciseRoutes);
 
 // Error handler
 app.use((err, _req, res, _next) => {

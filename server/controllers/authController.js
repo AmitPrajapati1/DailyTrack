@@ -4,6 +4,11 @@ import User from "../models/User.js";
 import Category from "../models/Category.js";
 import TaskTemplate from "../models/TaskTemplate.js";
 import DailyTask from "../models/DailyTask.js";
+import ExercisePlan from "../models/ExercisePlan.js";
+import ExerciseOccurrence from "../models/ExerciseOccurrence.js";
+import RecurrenceRule from "../models/RecurrenceRule.js";
+import Notification from "../models/Notification.js";
+import UserPreferences from "../models/UserPreferences.js";
 
 const issueToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
@@ -11,6 +16,12 @@ const publicUser = (user) => ({
   id: user._id,
   name: user.name,
   email: user.email,
+  timezone: user.timezone || "UTC",
+  dateFormat: user.dateFormat || "YYYY-MM-DD",
+  timeFormat: user.timeFormat || "12h",
+  theme: user.theme || "light",
+  defaultPriority: user.defaultPriority || "medium",
+  notificationPreferences: user.notificationPreferences || {},
 });
 
 export async function register(req, res) {
@@ -101,6 +112,40 @@ export async function updateProfile(req, res) {
   }
 }
 
+export async function updateSettings(req, res) {
+  const { timezone, dateFormat, timeFormat, theme, defaultPriority, notificationPreferences } = req.body;
+  if (timezone !== undefined) {
+    try { new Intl.DateTimeFormat("en-US", { timeZone: timezone }); }
+    catch { return res.status(400).json({ message: "Choose a valid timezone." }); }
+    req.user.timezone = timezone;
+  }
+  if (dateFormat !== undefined) {
+    if (!["YYYY-MM-DD", "DD/MM/YYYY", "MM/DD/YYYY"].includes(dateFormat)) return res.status(400).json({ message: "Invalid date format." });
+    req.user.dateFormat = dateFormat;
+  }
+  if (timeFormat !== undefined) {
+    if (!["12h", "24h"].includes(timeFormat)) return res.status(400).json({ message: "Invalid time format." });
+    req.user.timeFormat = timeFormat;
+  }
+  if (theme !== undefined) {
+    if (!["light", "dark"].includes(theme)) return res.status(400).json({ message: "Invalid theme." });
+    req.user.theme = theme;
+  }
+  if (defaultPriority !== undefined) {
+    if (!["low", "medium", "high"].includes(defaultPriority)) return res.status(400).json({ message: "Invalid default priority." });
+    req.user.defaultPriority = defaultPriority;
+  }
+  if (notificationPreferences !== undefined) {
+    const { enabled, browserNotifications, reminderMinutes } = notificationPreferences;
+    if ([enabled, browserNotifications].some((value) => value !== undefined && typeof value !== "boolean")) return res.status(400).json({ message: "Notification settings must use true or false values." });
+    const minutes = reminderMinutes === undefined ? req.user.notificationPreferences.reminderMinutes : Number(reminderMinutes);
+    if (!Number.isInteger(minutes) || minutes < 0 || minutes > 10080) return res.status(400).json({ message: "Reminder lead time must be between 0 and 10080 minutes." });
+    req.user.notificationPreferences = { ...req.user.notificationPreferences.toObject(), ...notificationPreferences, emailReminders: false, reminderMinutes: minutes };
+  }
+  await req.user.save();
+  res.json({ message: "Settings saved.", user: publicUser(req.user) });
+}
+
 export async function changePassword(req, res) {
   try {
     const { currentPassword, newPassword } = req.body;
@@ -182,6 +227,11 @@ export async function deleteAccount(req, res) {
       Category.deleteMany({ user: userId }),
       TaskTemplate.deleteMany({ user: userId }),
       DailyTask.deleteMany({ user: userId }),
+      ExerciseOccurrence.deleteMany({ user: userId }),
+      ExercisePlan.deleteMany({ user: userId }),
+      RecurrenceRule.deleteMany({ user: userId }),
+      Notification.deleteMany({ user: userId }),
+      UserPreferences.deleteMany({ user: userId }),
       User.findByIdAndDelete(userId),
     ]);
     res.json({

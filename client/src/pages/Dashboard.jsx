@@ -38,6 +38,9 @@ export default function Dashboard() {
   const [date, setDate] = useState(todayString());
   const [tasks, setTasks] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [upcoming, setUpcoming] = useState([]);
+  const [exerciseToday, setExerciseToday] = useState([]);
+  const [overdueCount, setOverdueCount] = useState(0);
 
   const [summary, setSummary] = useState({
     total: 0,
@@ -58,14 +61,25 @@ export default function Dashboard() {
     setError("");
 
     try {
-      const [dayRes, catRes] = await Promise.all([
+      const nextDate = new Date(`${date}T12:00:00`); nextDate.setDate(nextDate.getDate() + 6);
+      const rangeEnd = `${nextDate.getFullYear()}-${String(nextDate.getMonth()+1).padStart(2,"0")}-${String(nextDate.getDate()).padStart(2,"0")}`;
+      const previous = new Date(`${date}T12:00:00`); previous.setDate(previous.getDate()-1);
+      const overdueFrom = new Date(previous); overdueFrom.setDate(overdueFrom.getDate()-29);
+      const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      const [dayRes, catRes, rangeRes, exerciseRes, overdueRes] = await Promise.all([
         api.get(`/tasks/day?date=${date}`),
         api.get("/categories"),
+        api.get(`/tasks/range?start=${date}&end=${rangeEnd}`),
+        api.get(`/exercises/occurrences?date=${date}`),
+        api.get(`/tasks/history?from=${fmt(overdueFrom)}&to=${fmt(previous)}`),
       ]);
 
       setTasks(dayRes.data.tasks);
       setSummary(dayRes.data.summary);
       setCategories(catRes.data.categories);
+      setUpcoming(rangeRes.data.tasks.filter((task) => task.date !== date && !task.completed && task.status !== "skipped").slice(0, 6));
+      setExerciseToday(exerciseRes.data.occurrences);
+      setOverdueCount((overdueRes.data.history || []).reduce((sum, day) => sum + day.tasks.filter((task) => !task.completed && task.status !== "skipped").length, 0));
     } catch (err) {
       setError(err.response?.data?.message || "Could not load your tasks.");
     } finally {
@@ -117,6 +131,7 @@ export default function Dashboard() {
       setError(err.response?.data?.message || "Unable to update task status.");
     }
   };
+  const skipTask = async (task) => { try { await api.patch(`/tasks/${task._id}`, { status: "skipped" }); await load(); } catch (err) { setError(err.response?.data?.message || "Unable to skip task."); } };
 
   // Delete task
   const deleteTask = async (task) => {
@@ -270,7 +285,13 @@ export default function Dashboard() {
             <small>One step at a time</small>
           </div>
         </div>
+
+        <div className="stat-card"><div className="stat-icon stat-orange"><Calendar size={20}/></div><div><span>Overdue (30 days)</span><strong>{overdueCount}</strong><small>Unfinished past tasks</small></div></div>
+        <div className="stat-card"><div className="stat-icon stat-purple"><TrendingUp size={20}/></div><div><span>Exercise plans today</span><strong>{exerciseToday.length}</strong><small>{exerciseToday.filter((row)=>row.status === "completed").length} completed</small></div></div>
       </section>
+
+      <section className="white-panel dashboard-upcoming"><div className="panel-heading compact"><div><div className="eyebrow">COMING UP</div><h3>Next 7 days</h3></div><Link to="/upcoming">See all <ArrowUpRight size={15}/></Link></div>{upcoming.length ? upcoming.map((task)=><div className="calendar-task" key={task._id}><i style={{background:task.category?.color || "#64748b"}}/><div><strong>{task.title}</strong><small>{task.date} · {task.scheduledTime || "Any time"} · {task.category?.name || "Other"}</small></div><span className="status-pill">{task.priority || "medium"}</span></div>) : <p className="muted">Nothing else scheduled in the next seven days.</p>}</section>
+      <section className="white-panel dashboard-upcoming"><div className="panel-heading compact"><div><div className="eyebrow">TODAY'S MOVEMENT</div><h3>Exercise targets</h3></div><Link to="/exercises">Open tracker <ArrowUpRight size={15}/></Link></div>{exerciseToday.length ? exerciseToday.slice(0,4).map((row)=><div className="calendar-task" key={row._id}><i style={{background:"#16a34a"}}/><div><strong>{row.exercisePlanId.name}</strong><small>Target {row.exercisePlanId.sets} × {row.plannedTarget} {row.exercisePlanId.measurementType}</small></div><span className={`status-pill ${row.status}`}>{row.status}</span></div>) : <p className="muted">No exercise targets are scheduled for this date.</p>}</section>
 
       {/* Tasks Section */}
       <section className="tasks-panel">
@@ -330,6 +351,7 @@ export default function Dashboard() {
           <TaskList
             tasks={tasks}
             onToggle={toggleTask}
+            onSkip={skipTask}
             onEdit={(task) => {
               setShowForm(false);
               setEditingTask(task);

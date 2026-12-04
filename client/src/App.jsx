@@ -11,6 +11,10 @@ import History from "./pages/History";
 import Categories from "./pages/Categories";
 import Statistics from "./pages/Statistics";
 import Settings from "./pages/Settings";
+import CalendarPage from "./pages/CalendarPage";
+import ExerciseTracker from "./pages/ExerciseTracker";
+import Planner from "./pages/Planner";
+import Routines from "./pages/Routines";
 
 function PublicOnly({ children }) {
   const { user, loading } = useAuth();
@@ -55,6 +59,11 @@ export default function App() {
           <Route element={<AppShell />}>
             <Route index element={<Dashboard />} />
             <Route path="/tasks" element={<Tasks />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/exercises" element={<ExerciseTracker />} />
+            <Route path="/schedule" element={<Planner />} />
+            <Route path="/upcoming" element={<Planner mode="upcoming" />} />
+            <Route path="/routines" element={<Routines />} />
             <Route path="/history" element={<History />} />
             <Route path="/categories" element={<Categories />} />
             <Route path="/statistics" element={<Statistics />} />

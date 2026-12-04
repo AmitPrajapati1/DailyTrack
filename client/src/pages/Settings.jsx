@@ -19,6 +19,21 @@ export default function Settings() {
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [preferences, setPreferences] = useState({ timezone: user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone, dateFormat: user?.dateFormat || "YYYY-MM-DD", timeFormat: user?.timeFormat || "12h", theme: user?.theme || "light", defaultPriority: user?.defaultPriority || "medium", notificationPreferences: { enabled: false, browserNotifications: false, reminderMinutes: 30, ...(user?.notificationPreferences || {}) } });
+
+  const savePreferences = async (e) => {
+    e.preventDefault(); setBusy(true); setError(""); setSuccess("");
+    try { const { data } = await api.patch("/auth/settings", preferences); setUser(data.user); setPreferences((old) => ({ ...old, ...data.user, notificationPreferences: { ...old.notificationPreferences, ...data.user.notificationPreferences } })); setSuccess("Settings saved."); }
+    catch (e) { setError(e.response?.data?.message || "Unable to save settings."); }
+    finally { setBusy(false); }
+  };
+
+  const requestBrowserPermission = async () => {
+    if (!("Notification" in window)) { setError("This browser does not support notifications."); return; }
+    const permission = await Notification.requestPermission();
+    setPreferences((old) => ({ ...old, notificationPreferences: { ...old.notificationPreferences, browserNotifications: permission === "granted" } }));
+    setSuccess(permission === "granted" ? "Browser notification permission granted. DailyTrack has not enabled reminder delivery yet." : "Browser notification permission was not granted.");
+  };
 
   const updateName = async (e) => {
     e.preventDefault();
@@ -230,6 +245,20 @@ export default function Settings() {
           </div>
         </div>
       </div>
+
+      <form className="white-panel mb-3 p-3" onSubmit={savePreferences}>
+        <div className="panel-heading"><div><h3>Planning preferences</h3><p className="muted">Display and reminder preferences for your account.</p></div></div>
+        <div className="exercise-form-grid">
+          <label>Timezone<input className="form-control" value={preferences.timezone} onChange={(e)=>setPreferences({...preferences, timezone:e.target.value})} placeholder="Asia/Kolkata"/></label>
+          <label>Date format<select className="form-select" value={preferences.dateFormat} onChange={(e)=>setPreferences({...preferences, dateFormat:e.target.value})}><option>YYYY-MM-DD</option><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option></select></label>
+          <label>Time format<select className="form-select" value={preferences.timeFormat} onChange={(e)=>setPreferences({...preferences, timeFormat:e.target.value})}><option value="12h">12-hour</option><option value="24h">24-hour</option></select></label>
+          <label>Default task priority<select className="form-select" value={preferences.defaultPriority} onChange={(e)=>setPreferences({...preferences, defaultPriority:e.target.value})}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          <label>Theme<select className="form-select" value={preferences.theme} onChange={(e)=>setPreferences({...preferences, theme:e.target.value})}><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label>Reminder lead time (minutes)<input className="form-control" type="number" min="0" max="10080" value={preferences.notificationPreferences.reminderMinutes} onChange={(e)=>setPreferences({...preferences, notificationPreferences:{...preferences.notificationPreferences, reminderMinutes:Number(e.target.value)}})}/></label>
+        </div>
+        <div className="d-flex gap-2 mt-3"><button type="submit" className="btn btn-primary-custom" disabled={busy}>Save preferences</button><button type="button" className="btn btn-outline-secondary" onClick={requestBrowserPermission}>Request browser notification permission</button></div>
+        <p className="muted small mt-2 mb-0">Browser permission alone does not deliver reminders. Background reminders require a configured backend scheduler and delivery service.</p>
+      </form>
 
       <div className="white-panel danger-zone mb-3">
         <div>

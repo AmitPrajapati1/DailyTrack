@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Trash2, Repeat2, Calendar, Pencil, Clock, Dumbbell, FileText, Calendar as CalendarIcon } from "lucide-react";
+import { Check, Trash2, Repeat2, Calendar, Pencil, Clock, Dumbbell, FileText, Calendar as CalendarIcon, SkipForward } from "lucide-react";
 
 const getDayName = (dateStr) => {
   if (!dateStr) return '';
@@ -11,6 +11,7 @@ export default function TaskList({
   tasks,
   onToggle,
   onDelete,
+  onSkip,
   onEdit,
   emptyText = "No tasks for this day yet.",
 }) {
@@ -41,7 +42,7 @@ export default function TaskList({
     <div className="task-list">
       {tasks.map((task) => (
         <div
-          className={`task-row ${task.completed ? "task-done" : ""}`}
+          className={`task-row ${task.completed ? "task-done" : ""} ${task.status === "skipped" ? "task-skipped" : ""}`}
           key={task._id}
         >
           <button
@@ -113,6 +114,7 @@ export default function TaskList({
           </div>
 
           <div className="d-flex gap-2">
+            {onSkip && !task.completed && task.status !== "skipped" && <button className="task-edit" onClick={() => onSkip(task)} title="Skip task" aria-label="Skip task"><SkipForward size={16}/></button>}
             <button
               className="task-edit"
               onClick={() => onEdit(task)}

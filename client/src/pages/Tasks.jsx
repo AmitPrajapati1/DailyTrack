@@ -48,6 +48,7 @@ export default function Tasks() {
     });
     setTasks((old) => old.map((t) => (t._id === task._id ? data.task : t)));
   };
+  const skip = async (task) => { try { const { data } = await api.patch(`/tasks/${task._id}`, { status: "skipped" }); setTasks((old) => old.map((t) => t._id === task._id ? data.task : t)); } catch (e) { setError(e.response?.data?.message || "Unable to skip task."); } };
   const remove = async (task) => {
     if (window.confirm(`Delete "${task.title}"?`)) {
       await api.delete(`/tasks/${task._id}`);
@@ -144,6 +145,7 @@ export default function Tasks() {
         <TaskList
           tasks={visible}
           onToggle={toggle}
+          onSkip={skip}
           onEdit={setEditingTask}
           onDelete={remove}
           emptyText="Try changing your filters or add a new task."

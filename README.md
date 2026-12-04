@@ -100,4 +100,25 @@ The application uses date strings (`YYYY-MM-DD`) for daily records. The date pic
 
 ## Notes before production
 
-This is a starter application. Before public production deployment, add email verification, password reset, rate limiting, stricter request validation, secure cookie-based token storage or an appropriate token strategy, automated tests, backups and production CORS configuration. Account deletion permanently removes all user-owned categories and task records.
+This is a starter application. Before public production deployment, add email verification, password reset delivery, rate limiting, stricter request validation, secure cookie-based token storage or an appropriate token strategy, automated tests, backups and production CORS configuration. Account deletion permanently removes all user-owned data.
+
+## Productivity upgrade API additions
+
+Existing `/api/tasks`, `/api/categories`, and `/api/auth` routes remain in place. Added endpoints:
+
+- `GET /api/tasks/range?start=YYYY-MM-DD&end=YYYY-MM-DD`
+- `GET /api/tasks/series` and `PATCH /api/tasks/series/:id` (pause, resume, end a routine)
+- `GET /api/exercises/plans`, `POST /api/exercises/plans`
+- `GET /api/exercises/occurrences?date=YYYY-MM-DD`, `PATCH /api/exercises/occurrences/:id`
+- `GET /api/exercises/progress`
+- `PATCH /api/auth/settings`
+
+Recurring templates and dated task occurrences stay in their existing collections. Exercise plans and date-specific exercise performance use the added models. Occurrences are inserted idempotently by unique indexes; no collection replacement or data migration is required. Existing task records and legacy daily recurrence remain supported.
+
+## Existing deployment configuration
+
+Keep the current Vercel project and Render service. Set the existing Vercel project to root directory `client`, build command `npm run build`, and output directory `dist`. Set `VITE_API_URL` to `https://<existing-render-service>.onrender.com/api`.
+
+Set the existing Render service to root directory `server`, build command `npm install`, and start command `npm start`. Keep the current `MONGO_URI` and `JWT_SECRET` values. Set `CLIENT_URL` to the exact production Vercel origin, such as `https://<existing-project>.vercel.app`; comma-separated origins are supported. Do not include a trailing slash. The SPA rewrite in `client/vercel.json` remains enabled. Production URLs and secret values are not present in this workspace.
+
+Notification preferences and browser permission status can be stored, but reminders are not delivered by this version. Background reminders still need a delivery provider and a configured Render scheduler or worker; the app does not claim delivery without that mechanism.

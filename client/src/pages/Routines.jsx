@@ -1,0 +1,13 @@
+import { useEffect, useState } from "react";
+import { Pause, Play, Square } from "lucide-react";
+import api from "../services/api";
+
+const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export default function Routines() {
+  const [series, setSeries] = useState([]); const [error, setError] = useState("");
+  const load = async () => { try { const { data } = await api.get("/tasks/series"); setSeries(data.series); } catch (e) { setError(e.response?.data?.message || "Unable to load routines."); } };
+  useEffect(() => { load(); }, []);
+  const action = async (routine, value) => { if (value === "end" && !window.confirm(`End “${routine.title}”? Existing history will remain.`)) return; try { await api.patch(`/tasks/series/${routine._id}`, { action: value }); await load(); } catch (e) { setError(e.response?.data?.message || "Unable to update routine."); } };
+  const label = (routine) => { const type = routine.recurrenceRuleId?.type; if (type === "custom") return (routine.recurrenceRuleId.selectedDays || []).map((d) => days[d]).join(", ") || "Custom days"; if (type === "weekdays") return "Weekdays"; if (type === "weekends") return "Weekends"; if (type === "alternate") return "Every two days"; if (type === "weekly") return `Every ${routine.recurrenceRuleId.interval || 1} week(s)`; return type === "monthly" ? "Monthly" : "Every day"; };
+  return <div className="content-page"><div className="page-heading"><div><div className="eyebrow">REPEATABLE PLANS</div><h1>Routines</h1><p className="muted">Pause, resume, or end recurring task series.</p></div></div>{error && <div className="alert alert-danger">{error}</div>}<div className="white-panel">{series.length ? series.map((routine) => <div className="routine-row" key={routine._id}><div className="routine-indicator" style={{background:routine.category?.color || "#64748b"}}/><div className="routine-copy"><strong>{routine.title}</strong><small>{label(routine)} · starts {routine.startDate}{routine.endDate ? ` · ends ${routine.endDate}` : ""} · {routine.paused ? "paused" : routine.active ? "active" : "ended"}</small></div><div className="d-flex gap-2">{routine.active && <button className="btn btn-sm btn-outline-secondary" onClick={()=>action(routine, routine.paused ? "resume" : "pause")}>{routine.paused ? <Play size={14}/> : <Pause size={14}/>} {routine.paused ? "Resume" : "Pause"}</button>}{routine.active && <button className="btn btn-sm btn-outline-danger" onClick={()=>action(routine,"end")}><Square size={13}/> End</button>}</div></div>) : <div className="empty-state"><strong>No recurring routines yet</strong><p>Turn on “Repeat task” when creating a task.</p></div>}</div></div>;
+}

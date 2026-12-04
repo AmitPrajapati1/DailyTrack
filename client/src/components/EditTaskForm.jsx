@@ -6,10 +6,15 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
   const [category, setCategory] = useState(
     task.category?._id || task.category || "",
   );
-  const [recurring, setRecurring] = useState(task.recurring !== undefined ? task.recurring : (task.template ? true : false));
+  const [recurring, setRecurring] = useState(Boolean(task.template || task.recurring));
+  const [editScope, setEditScope] = useState("future");
   const [scheduledDate, setScheduledDate] = useState(task.date || "");
   const [scheduledTime, setScheduledTime] = useState(task.scheduledTime || "");
+  const [endTime, setEndTime] = useState(task.endTime || "");
   const [taskType, setTaskType] = useState(task.taskType || "general");
+  const [priority, setPriority] = useState(task.priority || "medium");
+  const [description, setDescription] = useState(task.description || "");
+  const [location, setLocation] = useState(task.location || "");
   const [exerciseDuration, setExerciseDuration] = useState(
     task.exerciseMetrics?.duration?.toString() || "",
   );
@@ -36,9 +41,14 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
         title: title.trim(),
         category,
         recurring,
+        editScope,
         date: scheduledDate,
         scheduledTime: scheduledTime || null,
+        endTime: endTime || null,
         taskType,
+        priority,
+        description,
+        location,
         notes: notes.trim(),
       };
 
@@ -79,6 +89,11 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
           required
         />
 
+        <label className="form-label">Priority</label>
+        <select className="form-select mb-3" value={priority} onChange={(e)=>setPriority(e.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+
+        <label className="form-label">Description</label><textarea className="form-control mb-3" rows="2" maxLength="1000" value={description} onChange={(e)=>setDescription(e.target.value)}/>
+
         <label className="form-label">Category</label>
         <select
           className="form-select mb-3"
@@ -116,6 +131,8 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
           />
         </div>
 
+        {taskType === "meeting" && <><label className="form-label">End time</label><input type="time" className="form-control mb-3" value={endTime} onChange={(e)=>setEndTime(e.target.value)}/><label className="form-label">Location or meeting link</label><input className="form-control mb-3" maxLength="500" value={location} onChange={(e)=>setLocation(e.target.value)}/></>}
+
         <label className="form-label">Task type</label>
         <select
           className="form-select mb-3"
@@ -123,6 +140,7 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
           onChange={(e) => setTaskType(e.target.value)}
         >
           <option value="general">General Task</option>
+          <option value="meeting">Meeting / appointment</option>
           <option value="exercise">Exercise</option>
         </select>
 
@@ -181,6 +199,7 @@ export default function EditTaskForm({ task, categories, onSave, onClose }) {
             When enabled, this task will appear on future dates automatically.
           </small>
         </div>
+        {recurring && task.template && <div className="mb-3"><label className="form-label">Apply changes to</label><select className="form-select" value={editScope} onChange={(e)=>setEditScope(e.target.value)}><option value="occurrence">Only this occurrence</option><option value="future">This and future occurrences</option><option value="series">Entire series (future schedule)</option></select><small className="text-muted">Completed history remains unchanged.</small></div>}
 
         <div className="d-flex gap-2">
           <button
