@@ -39,6 +39,7 @@ export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [upcoming, setUpcoming] = useState([]);
+  const [upcomingExercises, setUpcomingExercises] = useState([]);
   const [exerciseToday, setExerciseToday] = useState([]);
   const [overdueCount, setOverdueCount] = useState(0);
 
@@ -66,18 +67,20 @@ export default function Dashboard() {
       const previous = new Date(`${date}T12:00:00`); previous.setDate(previous.getDate()-1);
       const overdueFrom = new Date(previous); overdueFrom.setDate(overdueFrom.getDate()-29);
       const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-      const [dayRes, catRes, rangeRes, exerciseRes, overdueRes] = await Promise.all([
+      const [dayRes, catRes, rangeRes, exerciseRes, upcomingExerciseRes, overdueRes] = await Promise.all([
         api.get(`/tasks/day?date=${date}`),
         api.get("/categories"),
         api.get(`/tasks/range?start=${date}&end=${rangeEnd}`),
         api.get(`/exercises/occurrences?date=${date}`),
+        api.get(`/exercises/occurrences?start=${date}&end=${rangeEnd}`),
         api.get(`/tasks/history?from=${fmt(overdueFrom)}&to=${fmt(previous)}`),
       ]);
 
       setTasks(dayRes.data.tasks);
       setSummary(dayRes.data.summary);
       setCategories(catRes.data.categories);
-      setUpcoming(rangeRes.data.tasks.filter((task) => task.date !== date && !task.completed && task.status !== "skipped").slice(0, 6));
+      setUpcoming(rangeRes.data.tasks);
+      setUpcomingExercises(upcomingExerciseRes.data.occurrences || []);
       setExerciseToday(exerciseRes.data.occurrences);
       setOverdueCount((overdueRes.data.history || []).reduce((sum, day) => sum + day.tasks.filter((task) => !task.completed && task.status !== "skipped").length, 0));
     } catch (err) {
@@ -172,6 +175,44 @@ export default function Dashboard() {
 
     return "Good evening";
   }, []);
+
+  const upcomingItems = useMemo(() => {
+    const tasksInRange = upcoming.map((task) => ({
+      id: task._id,
+      date: task.date,
+      time: task.scheduledTime,
+      title: task.title,
+      category: task.category?.name || task.taskType || "Other",
+      color: task.category?.color || "#64748b",
+      status: task.completed ? "completed" : (task.status || "pending"),
+      detail: [
+        task.exerciseMetrics?.duration && `${task.exerciseMetrics.duration} min`,
+        task.exerciseMetrics?.repetitions && `${task.exerciseMetrics.repetitions} reps`,
+        task.notes,
+      ].filter(Boolean).join(" · "),
+    }));
+    const exercisesInRange = upcomingExercises.filter((row) => row.exercisePlanId).map((row) => ({
+      id: `exercise-${row._id}`,
+      date: row.date,
+      time: null,
+      title: row.exercisePlanId.name,
+      category: "Exercise",
+      color: "#16a34a",
+      status: row.status || "pending",
+      detail: `Target ${row.exercisePlanId.sets} × ${row.plannedTarget} ${row.exercisePlanId.measurementType}`,
+    }));
+    return [...tasksInRange, ...exercisesInRange].sort((a, b) =>
+      a.date.localeCompare(b.date) || (a.time || "99:99").localeCompare(b.time || "99:99") || a.title.localeCompare(b.title),
+    );
+  }, [upcoming, upcomingExercises]);
+
+  const upcomingDateLabel = (value) => {
+    if (value === date) return "Today";
+    const tomorrow = new Date(`${date}T12:00:00`);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowString = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+    return value === tomorrowString ? "Tomorrow" : prettyDate(value);
+  };
 
   return (
     <div className="dashboard-page">
@@ -290,7 +331,13 @@ export default function Dashboard() {
         <div className="stat-card"><div className="stat-icon stat-purple"><TrendingUp size={20}/></div><div><span>Exercise plans today</span><strong>{exerciseToday.length}</strong><small>{exerciseToday.filter((row)=>row.status === "completed").length} completed</small></div></div>
       </section>
 
-      <section className="white-panel dashboard-upcoming"><div className="panel-heading compact"><div><div className="eyebrow">COMING UP</div><h3>Next 7 days</h3></div><Link to="/upcoming">See all <ArrowUpRight size={15}/></Link></div>{upcoming.length ? upcoming.map((task)=><div className="calendar-task" key={task._id}><i style={{background:task.category?.color || "#64748b"}}/><div><strong>{task.title}</strong><small>{task.date} · {task.scheduledTime || "Any time"} · {task.category?.name || "Other"}</small></div><span className="status-pill">{task.priority || "medium"}</span></div>) : <p className="muted">Nothing else scheduled in the next seven days.</p>}</section>
+      <section className="white-panel dashboard-upcoming">
+        <div className="panel-heading compact"><div><div className="eyebrow">COMING UP</div><h3>Next 7 days</h3></div><Link to="/upcoming">See all <ArrowUpRight size={15}/></Link></div>
+        {upcomingItems.length ? <div className="upcoming-list">{upcomingItems.map((item, index) => {
+          const isNewDate = index === 0 || upcomingItems[index - 1].date !== item.date;
+          return <div className="upcoming-item" key={item.id}><div className="upcoming-date">{isNewDate ? upcomingDateLabel(item.date) : ""}{isNewDate && <small>{item.date}</small>}</div><div className="calendar-task"><i style={{ background: item.color }} /><div><strong>{item.title}</strong><small>{item.category} · {item.time || "Any time"}{item.detail ? ` · ${item.detail}` : ""}</small></div><span className={`status-pill ${item.status}`}>{item.status}</span></div></div>;
+        })}</div> : <p className="muted">Nothing is scheduled in the next seven days.</p>}
+      </section>
       <section className="white-panel dashboard-upcoming"><div className="panel-heading compact"><div><div className="eyebrow">TODAY'S MOVEMENT</div><h3>Exercise targets</h3></div><Link to="/exercises">Open tracker <ArrowUpRight size={15}/></Link></div>{exerciseToday.length ? exerciseToday.slice(0,4).map((row)=><div className="calendar-task" key={row._id}><i style={{background:"#16a34a"}}/><div><strong>{row.exercisePlanId.name}</strong><small>Target {row.exercisePlanId.sets} × {row.plannedTarget} {row.exercisePlanId.measurementType}</small></div><span className={`status-pill ${row.status}`}>{row.status}</span></div>) : <p className="muted">No exercise targets are scheduled for this date.</p>}</section>
 
       {/* Tasks Section */}

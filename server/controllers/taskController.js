@@ -11,6 +11,7 @@ async function ensureDailyTasks(userId, date) {
     active: true,
     recurring: true,
     startDate: { $lte: date },
+    $or: [{ endDate: null }, { endDate: { $gte: date } }],
     paused: { $ne: true },
   });
   const dueTemplates = [];

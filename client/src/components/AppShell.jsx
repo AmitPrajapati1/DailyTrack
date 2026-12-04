@@ -13,6 +13,8 @@ import {
   UserRound,
   Menu,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
   // BarChart2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -22,6 +24,7 @@ export default function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const links = [
     { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/tasks", label: "My tasks", icon: ListChecks },
@@ -39,7 +42,7 @@ export default function AppShell() {
     navigate("/login");
   };
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
       {open && (
         <button
           className="mobile-overlay"
@@ -52,12 +55,15 @@ export default function AppShell() {
           <span className="brand-mark">
             <CheckCircle2 size={21} />
           </span>{" "}
-          DailyTrack
+          <span className="brand-name">DailyTrack</span>
         </div>
+        <button className="sidebar-collapse" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+          {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        </button>
         <div className="side-label">WORKSPACE</div>
         <nav className="side-nav">
           {links.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}>
+            <NavLink key={to} to={to} end={end} title={collapsed ? label : undefined} onClick={() => setOpen(false)}>
               <Icon size={19} />
               <span>{label}</span>
             </NavLink>
@@ -71,8 +77,8 @@ export default function AppShell() {
               <small>Personal workspace</small>
             </div>
           </div>
-          <button className="logout-link" onClick={signOut}>
-            <LogOut size={18} /> Log out
+          <button className="logout-link" onClick={signOut} title={collapsed ? "Log out" : undefined}>
+            <LogOut size={18} /> <span>Log out</span>
           </button>
         </div>
       </aside>
@@ -84,6 +90,9 @@ export default function AppShell() {
             aria-label="Toggle menu"
           >
             {open ? <X /> : <Menu />}
+          </button>
+          <button className="desktop-menu" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+            {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
           </button>
           <div className="topbar-title">Personal workspace</div>
           <div className="topbar-user">
